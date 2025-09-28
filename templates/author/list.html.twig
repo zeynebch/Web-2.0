@@ -1,0 +1,27 @@
+{# templates/author/list.html.twig #}
+<h1>Liste des Auteurs</h1>
+
+{% if authors is defined and authors is not empty %}
+    <p>Nombre d'auteurs : {{ authors|length }}</p>
+    
+    {% set totalBooks = 0 %}
+    {% for author in authors %}
+        {% set totalBooks = totalBooks + author.nb_books %}
+    {% endfor %}
+    <p>Nombre total de livres : {{ totalBooks }}</p>
+
+    <ul>
+    {% for author in authors %}
+        <li>
+            <strong>{{ author.username|upper }}</strong> - {{ author.email }}
+            <br>
+            Nombre de livres : {{ author.nb_books }}
+            <br>
+            <a href="{{ path('app_author_details', {'id': author.id}) }}">Détails</a>
+        </li>
+        <br>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Aucun auteur trouvé.</p>
+{% endif %}
