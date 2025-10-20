@@ -1,68 +1,93 @@
 <?php
 
-namespace App\Controller;
+namespace App\Entity;
 
-use App\Entity\Author;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use App\Repository\AuthorRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
 
-final class AuthorController extends AbstractController
+#[ORM\Entity(repositoryClass: AuthorRepository::class)]
+class Author
 {
-    #[Route('/author', name: 'app_author')]
-    public function index(): Response
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $username = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $email = null;
+
+    /**
+     * @var Collection<int, book>
+     */
+    #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'author', orphanRemoval: true)]
+    private Collection $books;
+
+    public function __construct()
     {
-        return $this->render('author/index.html.twig', [
-            'controller_name' => 'AuthorController',
-        ]);
+        $this->books = new ArrayCollection();
     }
 
-    
-    #[Route('/author/add', name: 'add_author')]
-    public function addAuthor(EntityManagerInterface $em): Response
+    public function getId(): ?int
     {
-        $author = new Author(); // créer un nouvel objet
-        $author->setUsername('Zeyneb');
-        $author->setEmail('zeyneb@gmail.com');
-
-        $em->persist($author); // préparer à insérer
-        $em->flush();          // exécuter la requête SQL
-
-        return new Response('Auteur ajouté avec succès !');
+        return $this->id;
     }
 
-    
-    #[Route('/author/delete/{id}', name: 'delete_author')]
-    public function deleteAuthor(EntityManagerInterface $em, int $id): Response
+    public function getUsername(): ?string
     {
-        $author = $em->getRepository(Author::class)->find($id);
+        return $this->username;
+    }
 
-        if (!$author) {
-            return new Response('Auteur introuvable.');
+    public function setUsername(string $username): static
+    {
+        $this->username = $username;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, book>
+     */
+    public function getBooks(): Collection
+    {
+        return $this->books;
+    }
+
+    public function addBook(book $book): static
+    {
+        if (!$this->books->contains($book)) {
+            $this->books->add($book);
+            $book->setAuthor($this);
         }
 
-        $em->remove($author);
-        $em->flush();
-
-        return new Response('Auteur supprimé avec succès !');
+        return $this;
     }
 
-    
-    #[Route('/author/update/{id}', name: 'update_author')]
-    public function updateAuthor(EntityManagerInterface $em, int $id): Response
+    public function removeBook(book $book): static
     {
-        $author = $em->getRepository(Author::class)->find($id);
-
-        if (!$author) {
-            return new Response('Auteur introuvable.');
+        if ($this->books->removeElement($book)) {
+            // set the owning side to null (unless already changed)
+            if ($book->getAuthor() === $this) {
+                $book->setAuthor(null);
+            }
         }
 
-        $author->setUsername('Zeyneb Modifie');
-        $author->setEmail('zeyneb.updated@gmail.com');
-
-        $em->flush(); 
-
-        return new Response('Auteur mis à jour ');
+        return $this;
     }
 }

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Book Count{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Book Count</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Using DQL</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-center">{{ count_dql }} books</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Using QueryBuilder</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-center">{{ count_qb }} books</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ path('app_book') }}" class="btn btn-secondary">Back to Book List</a>
+    </div>
+</div>
+{% endblock %}

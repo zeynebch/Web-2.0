@@ -3,33 +3,43 @@
 namespace App\Controller;
 
 use App\Entity\Author;
+use App\Form\AuthorType;
+use App\Repository\AuthorRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 final class AuthorController extends AbstractController
 {
     #[Route('/author', name: 'app_author')]
-    public function index(): Response
+    public function index(AuthorRepository $authorRepo): Response
     {
+        $authors = $authorRepo->findAll();
+        
         return $this->render('author/index.html.twig', [
-            'controller_name' => 'AuthorController',
+            'authors' => $authors,
         ]);
     }
 
     
     #[Route('/author/add', name: 'add_author')]
-    public function addAuthor(EntityManagerInterface $em): Response
+    public function addAuthor(Request $request, EntityManagerInterface $em): Response
     {
         $author = new Author(); 
-        $author->setUsername('Zeyneb');
-        $author->setEmail('zeyneb@gmail.com');
-
-        $em->persist($author); 
-        $em->flush();          
-
-        return new Response('Auteur ajouté avec succès !');
+        $form = $this->createForm(AuthorType::class, $author);
+        $form->handleRequest($request);
+        
+        if($form->isSubmitted() && $form->isValid()){
+            $em->persist($author);
+            $em->flush();
+            return $this->redirectToRoute('app_author');
+        }
+        
+        return $this->render('author/add.html.twig', [
+            'f' => $form->createView()
+        ]);
     }
 
     
@@ -45,12 +55,12 @@ final class AuthorController extends AbstractController
         $em->remove($author);
         $em->flush();
 
-        return new Response('Auteur supprimé avec succès !');
+        return $this->redirectToRoute('app_author');
     }
 
     
     #[Route('/author/update/{id}', name: 'update_author')]
-    public function updateAuthor(EntityManagerInterface $em, int $id): Response
+    public function updateAuthor(Request $request, EntityManagerInterface $em, int $id): Response
     {
         $author = $em->getRepository(Author::class)->find($id);
 
@@ -58,11 +68,16 @@ final class AuthorController extends AbstractController
             return new Response('Auteur introuvable.');
         }
 
-        $author->setUsername('Zeyneb Modifié');
-        $author->setEmail('zeyneb.updated@gmail.com');
+        $form = $this->createForm(AuthorType::class, $author);
+        $form->handleRequest($request);
+        
+        if($form->isSubmitted() && $form->isValid()){
+            $em->flush();
+            return $this->redirectToRoute('app_author');
+        }
 
-        $em->flush(); 
-
-        return new Response('Auteur mis à jour avec succès !');
+        return $this->render('author/update.html.twig', [
+            'f' => $form->createView()
+        ]);
     }
 }
